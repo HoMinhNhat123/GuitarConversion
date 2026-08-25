@@ -10,12 +10,13 @@ public static class fileHandler
     ".GuitarConversion"));
   public static void MapFileEndpoints(this WebApplication app)
   {
+    var group = app.MapGroup("/api/fileHandling");
     
     /*
     Create a new pdf file under .GuitarConversion/{projectId}
     Return opaque ID that let the frontend store it under UI 
     */
-    app.MapPost("/api/{projectId}/newPdf", async (string projectId, IFormFile? file) =>
+    group.MapPost("/{projectId}/newPdf", async (string projectId, IFormFile? file) =>
     {
 
       // guard against bad request
@@ -48,7 +49,7 @@ public static class fileHandler
     /*
     Return the pdf with projectId and pdfId
      */
-    app.MapGet("/api/{projectId}/{pdfId}", async (string projectId, string pdfId) =>
+    group.MapGet("/{projectId}/{pdfId}", async (string projectId, string pdfId) =>
     {
       //guard agaisnt path traversal
       if (pdfId.Contains("..") || projectId.Contains("..")) return Results.BadRequest("Invalid path");
@@ -62,7 +63,7 @@ public static class fileHandler
 
     /*
      */
-    app.MapGet("/api/getPdfArray/{projectId}", async (string projectId) =>
+    group.MapGet("/getPdfArray/{projectId}", async (string projectId) =>
     {
       //directory to .GuitaConversion/{projectId}/pdf_files (which is a bunch of pdf files =D)
       var pdfDir = Path.Combine(baseFolderPath, projectId, "pdf_files");

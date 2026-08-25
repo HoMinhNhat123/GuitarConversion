@@ -11,5 +11,4 @@ createRoot(document.getElementById('root')!).render(
       <Route path="/project/:projectId" element={<ProjectPage />} />
     </Routes>
   </BrowserRouter>
-
 )   

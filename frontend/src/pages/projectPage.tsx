@@ -20,7 +20,7 @@ export function ProjectPage() {
       const resBasicApi = await runBasicApi(`/api/getProject/${projectId}`, "GET");
       setProject(resBasicApi);
 
-      const data = await runBasicApi(`/api/getPdfArray/${projectId}`, "GET");
+      const data = await runBasicApi(`/api/fileHandling/getPdfArray/${projectId}`, "GET");
       //if there is pdf files, set pdfIds state, otherwise do nothing 
     if (Array.isArray(data) && data.length > 0) {
       setPdfIds(data);
@@ -41,7 +41,7 @@ export function ProjectPage() {
     // calling API 
     let objectUrl: string;
     const runEffect = async () => {
-      const apiRes = await fetch(`/api/${projectId}/${selectedPdfId}`);
+      const apiRes = await fetch(`/api/fileHandling/${projectId}/${selectedPdfId}`);
       const blob = await apiRes.blob();
       objectUrl = URL.createObjectURL(blob);
       setPdfUrl(objectUrl);
@@ -63,7 +63,7 @@ export function ProjectPage() {
       const form = new FormData();
       if (file) form.append('file', file);
 
-      const apiRes = await fetch(`/api/${projectId}/newPdf`, {
+      const apiRes = await fetch(`/api/fileHandling/${projectId}/newPdf`, {
         method: "POST",
         headers: {}, 
         body: form
