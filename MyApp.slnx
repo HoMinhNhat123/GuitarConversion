@@ -2,4 +2,11 @@
   <Folder Name="/backend/">
     <Project Path="backend/MyApp.Api.csproj" />
   </Folder>
+  <Folder Name="/engine/">
+    <Project Path="engine/GuitarConversion.Engine/GuitarConversion.Engine.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GuitarConversion.Engine.Tests/GuitarConversion.Engine.Tests.csproj" />
+    <Project Path="tests/MyApp.Api.Tests/MyApp.Api.Tests.csproj" />
+  </Folder>
 </Solution>

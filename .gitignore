@@ -28,3 +28,13 @@ Thumbs.db
 npm-debug.log*
 
 .GuitarConversion
+
+# Test output and coverage
+**/TestResults/
+coverage/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+
+# Backend serves the built frontend from here in production
+backend/wwwroot/
