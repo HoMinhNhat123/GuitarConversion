@@ -1,34 +1,30 @@
-.topBar {
-  width: 100%;
-  height: 100px;
-  background: #2a2a2a; /* black-grey */
-  display: flex;
-  justify-content: flex-end;  /* pushes content to the right */
-  align-items: flex-start;    /* pushes content to the top */
-  color: white;               /* text color for children */
-  padding: 1rem;              /* optional spacing from the edges */
-  box-sizing: border-box;     /* so padding doesn't add to width/height */
-}
-
-.topBar p {
-  font-size: 2rem
-}
-
 .page {
-  position: relative;
   padding: 2rem;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
 }
 
-.page button {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
+.hero {
+  padding: 1.5rem 0 2rem;
+}
 
-  width: 5%;
-  padding: 8px 12px;
-  border: 2px solid #2a2a2a; /* pick your color here */
-  border-radius: 5px;
-  font-weight: 400;
+.hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.hero p {
+  margin: 0 0 1.25rem;
+  max-width: 46rem;
+  color: #444;
+}
+
+.page h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
 }
 
 .projectRow {
@@ -39,17 +35,41 @@
 }
 
 .projectBox {
-  width: 160px;
-  min-height: 80px;
-  padding: 0.75rem;
+  width: 200px;
+  min-height: 90px;
+  padding: 0.85rem;
   background: #f2f2f2;
   border: 1px solid #999;
-}
-
-#root {
-  min-height: 100svh;
-  width: 100%;
+  border-radius: 6px;
+  color: var(--ink);
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.projectBox:hover {
+  background: #fff;
+  border-color: var(--dark);
+}
+
+.projectName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.projectDate {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 1rem;
+  }
+
+  .projectBox {
+    width: 100%;
+  }
 }

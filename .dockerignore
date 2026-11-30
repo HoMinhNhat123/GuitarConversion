@@ -1,0 +1,17 @@
+# Never bake local project data or secrets into the image
+.GuitarConversion
+**/.env
+**/.env.*
+
+**/node_modules
+**/bin
+**/obj
+**/TestResults
+frontend/dist
+frontend/public/font
+frontend/public/soundfont
+frontend/coverage
+.git
+.github
+.vs
+.idea

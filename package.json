@@ -1,11 +1,12 @@
 {
   "name": "guitarconversion",
   "version": "1.0.0",
-  "description": "A full-stack application using:",
+  "description": "Converts sheet music (PDF or MusicXML) into playable guitar tab.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "concurrently -n frontend,backend -c blue,green \"npm --prefix frontend run dev\" \"dotnet run --project backend\""
+    "dev": "concurrently -n frontend,backend -c blue,green \"npm --prefix frontend run dev\" \"dotnet run --project backend\"",
+    "test": "dotnet test MyApp.slnx && npm --prefix frontend test",
+    "smoke": "bash scripts/smoke-test.sh"
   },
   "repository": {
     "type": "git",

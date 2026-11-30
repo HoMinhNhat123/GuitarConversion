@@ -1,6 +1,16 @@
-@MyApp.Api_HostAddress = http://localhost:5150
+@host = http://localhost:8000
 
-GET {{MyApp.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Capabilities (is PDF recognition available?)
+GET {{host}}/api/capabilities
 
-###
+### Create a project
+POST {{host}}/api/newProject
+Content-Type: application/json
+
+{ "name": "Demo" }
+
+### List projects
+GET {{host}}/api/getProjects
+
+### Health
+GET {{host}}/health
