@@ -10,7 +10,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- backend ----
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS backend
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY engine/GuitarConversion.Engine/GuitarConversion.Engine.csproj engine/GuitarConversion.Engine/
