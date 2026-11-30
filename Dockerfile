@@ -21,7 +21,7 @@ COPY backend/ backend/
 RUN dotnet publish backend/MyApp.Api.csproj -c Release -o /app --no-restore
 
 # ---- Audiveris (optical music recognition), pinned and checksum-verified ----
-FROM ubuntu:24.04 AS audiveris
+FROM ubuntu:26.04 AS audiveris
 ARG AUDIVERIS_VERSION=5.11.0
 ARG AUDIVERIS_SHA256=f20113aaa33b3149ec8d6a09b2a7963360e65fafd92d69389987a85bbc3ec7a3
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
