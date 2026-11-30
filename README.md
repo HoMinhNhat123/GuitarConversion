@@ -243,6 +243,10 @@ Some bugs were in the original code, some appeared while the converter was being
 - **Single server.** Storage is the local file system and jobs run one at a time, which is fine for a classroom or a small group. More users would need a database, object storage and a shared queue.
 - **Platform.** The Docker image is x86-64 only, because Audiveris publishes x86-64 Linux packages. The PDF preview relies on the browser's built-in PDF viewer.
 
+## Video Implementation
+
+https://drive.google.com/file/d/1rDYS-2O2lVheCN4TPw45rfK4tRA24lJv/view?usp=sharing
+
 ## Credits and licences
 
 - [Audiveris](https://github.com/Audiveris/audiveris) (AGPL-3.0) performs optical music recognition. It is included unmodified in the Docker image and runs as a separate program. If you distribute the image or run it as a public service, honour the AGPL for Audiveris by pointing users to its source code.
