@@ -2,7 +2,7 @@
 # One image: ASP.NET Core API + built React app + Audiveris for PDF recognition.
 
 # ---- frontend ----
-FROM node:24-bookworm-slim AS frontend
+FROM node:26-bookworm-slim AS frontend
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
