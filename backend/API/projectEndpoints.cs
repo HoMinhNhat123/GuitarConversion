@@ -1,90 +1,41 @@
-// api/ProjectEndpoints.cs 
+// api/ProjectEndpoints.cs
 
-using System.Text.Json;
+using guitarConversionNamespace.Services;
 
 namespace guitarConversionNamespace.Api;
 
 public static class ProjectEndpoints
 {
+    public sealed record ProjectRequest(string? Name);
 
-  //Path to root/.GuitarConversion 
-  private static readonly string baseFolderPath = Path.GetFullPath(
-    Path.Combine(Directory.GetCurrentDirectory(),
-      "..",
-      ".GuitarConversion"));
-
-  public record Project(string ProjectId, string Name);
-
-  public static void MapProjectEndpoints(this WebApplication app)
-  {
-    /*
-    Freshly made new project =D
-    create UUID v4,
-    store it under root/.GuitarConversion/{UUIDv4 folder} 
-     */
-    app.MapPost("/api/newProject", async () =>
+    public static void MapProjectEndpoints(this WebApplication app)
     {
-      //uuid v4
-      var id = Guid.NewGuid().ToString();
+        /*
+          Create a new project: a UUID v4 folder under .GuitarConversion/ holding package.json.
+         */
+        app.MapPost("/api/newProject", async (HttpRequest http, ProjectStore store) =>
+        {
+            // The body is optional: the original client posts with no body at all.
+            var request = http.HasJsonContentType() ? await http.ReadFromJsonAsync<ProjectRequest>() : null;
+            var project = await store.CreateProjectAsync(request?.Name);
+            return Results.Ok(new { projectId = project.ProjectId, name = project.Name, createdAt = project.CreatedAt });
+        });
 
-      //create specific folder path under .GuitarConversion/
-      var folderPath = Path.Combine(baseFolderPath, id);
-      Directory.CreateDirectory(folderPath);
+        /*
+          Every project's name and id, newest first. Folders that are not valid projects are skipped.
+         */
+        app.MapGet("/api/getProjects", async (ProjectStore store) => Results.Ok(await store.ListProjectsAsync()));
 
-      var myProject = new Project(id, "Default project");
+        /*
+          One project's metadata by id.
+         */
+        app.MapGet("/api/getProject/{projectId}", async (string projectId, ProjectStore store) =>
+            await store.GetProjectAsync(projectId) is { } project ? Results.Ok(project) : Results.NotFound());
 
-      var filePath = Path.Combine(folderPath, "package.json");
-      var json = JsonSerializer.Serialize(myProject, new JsonSerializerOptions { WriteIndented = true });
-      await File.WriteAllTextAsync(filePath, json);
+        app.MapPatch("/api/projects/{projectId}", async (string projectId, ProjectRequest request, ProjectStore store) =>
+            await store.RenameProjectAsync(projectId, request.Name) is { } project ? Results.Ok(project) : Results.NotFound());
 
-      return Results.Ok(new
-      {
-        projectId = id,
-      });
-    });
-
-    /*
-      Upon calling, returns a list
-      of project's names, and ids
-     */
-    app.MapGet("/api/getProjects", async () =>
-    {
-
-      List<Project> projects = new List<Project>();
-
-      /*For each folder under .GuitarConversion,
-        Read its package.json, add it to projects list
-       */
-      foreach (var folder in Directory.GetDirectories(baseFolderPath))
-      {
-        //read json file
-        var jsonFilePath = Path.Combine(folder, "package.json");
-        if (!File.Exists(jsonFilePath)) { return Results.NotFound(); }
-
-        string json = await File.ReadAllTextAsync(jsonFilePath);
-        Project? myProject = JsonSerializer.Deserialize<Project>(json);
-
-        if (myProject != null) { projects.Add(myProject); }
-      }
-      return Results.Ok(projects);
-    });
-
-    /*
-      Upon calling, returns the package.json of the project by its id
-     */
-    app.MapGet("/api/getProject/{projectId}", async (string? projectId) =>
-    {
-      if (projectId == null)
-      {
-        return Results.BadRequest("no specific projectId");
-      }
-
-      string jsonFilePath = Path.Combine(baseFolderPath, projectId, "package.json");
-      if (!File.Exists(jsonFilePath)) { return Results.NotFound(); }
-
-      string json = await File.ReadAllTextAsync(jsonFilePath);
-      Project? myProject = JsonSerializer.Deserialize<Project>(json);
-      return Results.Ok(myProject);
-    });
-  }
+        app.MapDelete("/api/projects/{projectId}", async (string projectId, ProjectStore store) =>
+            await store.DeleteProjectAsync(projectId) ? Results.NoContent() : Results.NotFound());
+    }
 }

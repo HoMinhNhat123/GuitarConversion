@@ -56,16 +56,17 @@ public class GuitarMusicXmlWriterTests
     [Fact]
     public void Notes_that_cross_a_barline_are_split_and_tied()
     {
-        var (_, document) = WriteAndParse(new ScoreBuilder().Part("C4:3 E4:1 | r:4"));
+        // Stretch the last note of bar 1 so it rings through half of bar 2.
+        var arrangement = TestScores.Arrange(new ScoreBuilder().Part("C4:3 E4:1 | r:4"));
+        var ringing = arrangement with { Notes = [.. arrangement.Notes.Select(n => n.Midi == 64 ? n with { Duration = 12 } : n)] };
 
-        // Make E4 ring into the next bar by arranging a score that ties it.
-        var tied = TestScores.Arrange(new ScoreBuilder().Part("C4:3 E4:1 | r:4"));
-        var longNote = tied with { Notes = [.. tied.Notes.Select(n => n.Midi == 64 ? n with { Duration = 8 } : n)] };
-        var xml = XDocument.Parse(StripDoctype(GuitarMusicXmlWriter.Write(longNote)));
+        var document = XDocument.Parse(StripDoctype(GuitarMusicXmlWriter.Write(ringing)));
 
-        var ties = xml.Descendants("tie").Select(t => t.Attribute("type")!.Value).ToList();
-        Assert.Equal(["start", "stop"], ties);
-        Assert.NotNull(document);
+        var e4 = document.Descendants("note").Where(n => n.Element("pitch")?.Element("step")?.Value == "E").ToList();
+        Assert.Equal(2, e4.Count);
+        Assert.Equal(["start"], e4[0].Elements("tie").Select(t => t.Attribute("type")!.Value));
+        Assert.Equal(["stop"], e4[1].Elements("tie").Select(t => t.Attribute("type")!.Value));
+        Assert.Equal([4L, 8L], e4.Select(n => (long)n.Element("duration")!));
     }
 
     [Fact]

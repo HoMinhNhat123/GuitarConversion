@@ -1,81 +1,72 @@
+using guitarConversionNamespace.Services;
+
 namespace guitarConversionNamespace.Api;
 
 public static class fileHandler
-{   
-
-  //Path to root/.GuitarConversion 
-  private static readonly string baseFolderPath = Path.GetFullPath(
-  Path.Combine(Directory.GetCurrentDirectory(),
-    "..",
-    ".GuitarConversion"));
-  public static void MapFileEndpoints(this WebApplication app)
-  {
-    var group = app.MapGroup("/api/fileHandling");
-    
-    /*
-    Create a new pdf file under .GuitarConversion/{projectId}
-    Return opaque ID that let the frontend store it under UI 
-    */
-    group.MapPost("/{projectId}/newPdf", async (string projectId, IFormFile? file) =>
+{
+    public static void MapFileEndpoints(this WebApplication app)
     {
+        var group = app.MapGroup("/api/fileHandling");
 
-      // guard against bad request
-      if (file is null || file.Length == 0)
-      {
-        return Results.BadRequest("No file provided");
-      }
-      if (file.ContentType != "application/pdf")
-      {
-        return Results.BadRequest("only pdf approved");
-      }
+        /*
+          Upload a sheet. PDFs are checked by their %PDF header, MusicXML by actually parsing it.
+          Returns an opaque fileId the frontend keeps for the sheet.
+         */
+        group.MapPost("/{projectId}/newPdf", Upload).DisableAntiforgery().RequireRateLimiting(RateLimits.Uploads);
+        group.MapPost("/{projectId}/newScore", Upload).DisableAntiforgery().RequireRateLimiting(RateLimits.Uploads);
 
-      var fileId = Guid.NewGuid().ToString(); fileId += ".pdf";
-      var storageDir = Path.Combine(baseFolderPath, projectId, "pdf_files");
-      Directory.CreateDirectory(storageDir);
-      var storagePath = Path.Combine(storageDir, fileId);
+        /*
+          Every sheet in the project, with its original file name.
+         */
+        group.MapGet("/getSheets/{projectId}", (string projectId, ProjectStore store) =>
+            store.ProjectExists(projectId) ? Results.Ok(store.ListSheets(projectId)) : Results.NotFound());
 
-      await using (var stream = File.Create(storagePath))
-      {
-        await file.CopyToAsync(stream);
-      }
+        /*
+          The PDF ids of a project, kept for older clients.
+         */
+        group.MapGet("/getPdfArray/{projectId}", (string projectId, ProjectStore store) =>
+            store.ProjectExists(projectId)
+                ? Results.Ok(store.ListSheets(projectId).Where(s => s.Kind == SheetKind.Pdf).Select(s => s.FileId))
+                : Results.NotFound());
 
-      return Results.Ok(new
-      {
-        fileId
-      });
-    })
-    .DisableAntiforgery();
+        /*
+          The stored file itself. Ids are validated as GUIDs, so paths cannot be steered by the request.
+          PDFs are served inline for the viewer; MusicXML is always a download, so a crafted XML file can never run script on this origin.
+         */
+        group.MapGet("/{projectId}/{fileId}", (string projectId, string fileId, ProjectStore store, HttpContext http) =>
+        {
+            var sheet = store.GetSheet(projectId, fileId);
+            if (sheet is null)
+            {
+                return Results.NotFound();
+            }
 
-    /*
-    Return the pdf with projectId and pdfId
-     */
-    group.MapGet("/{projectId}/{pdfId}", async (string projectId, string pdfId) =>
+            var path = store.SheetPath(projectId, fileId)!;
+            if (sheet.Kind == SheetKind.Pdf)
+            {
+                return Results.File(path, "application/pdf", enableRangeProcessing: true);
+            }
+
+            http.Response.Headers.ContentSecurityPolicy = "sandbox";
+            var contentType = fileId.EndsWith(".mxl", StringComparison.Ordinal) ? "application/vnd.recordare.musicxml" : "application/vnd.recordare.musicxml+xml";
+            return Results.File(path, contentType, sheet.FileName);
+        });
+    }
+
+    private static async Task<IResult> Upload(string projectId, IFormFile? file, ProjectStore store)
     {
-      //guard agaisnt path traversal
-      if (pdfId.Contains("..") || projectId.Contains("..")) return Results.BadRequest("Invalid path");
+        if (!store.ProjectExists(projectId))
+        {
+            return Results.NotFound();
+        }
 
-      var storagePath = Path.Combine(baseFolderPath, projectId, "pdf_files", pdfId);
-      if (!File.Exists(storagePath)) return Results.Ok(new { notFound = "not found" });
+        if (file is null || file.Length == 0)
+        {
+            return Results.Problem("No file provided.", statusCode: StatusCodes.Status400BadRequest);
+        }
 
-      var stream = File.OpenRead(storagePath);
-      return Results.File(stream, contentType: "application/pdf");
-    });
-
-    /*
-     */
-    group.MapGet("/getPdfArray/{projectId}", async (string projectId) =>
-    {
-      //directory to .GuitaConversion/{projectId}/pdf_files (which is a bunch of pdf files =D)
-      var pdfDir = Path.Combine(baseFolderPath, projectId, "pdf_files");
-      //guard if the directory doesn't exists
-      if (!Directory.Exists(pdfDir))
-      {
-        return Results.NotFound();
-      }
-      var pdfFiles = Directory.GetFiles(pdfDir, "*.pdf")
-      .Select(path => Path.GetFileName(path)).ToArray();
-
-      return Results.Ok(pdfFiles);     
-    });
-  }
+        await using var stream = file.OpenReadStream();
+        var sheet = await store.AddSheetAsync(projectId, file.FileName, stream, file.Length);
+        return Results.Ok(new { fileId = sheet.FileId, sheet });
+    }
 }
