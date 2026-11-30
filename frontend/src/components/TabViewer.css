@@ -1,0 +1,66 @@
+.tabViewer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tabToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tabToolbar .speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: #444;
+}
+
+.tabToolbar .hint {
+  color: #777;
+  font-size: 0.85rem;
+}
+
+.tabStatus {
+  padding: 1.5rem;
+  text-align: center;
+  color: #666;
+  background: #fff;
+  border: 1px dashed #bbb;
+  border-radius: 4px;
+}
+
+.tabStatus.error {
+  color: #9b1c1c;
+  border-color: #e5b4b4;
+}
+
+.tabScroll {
+  max-height: 80vh;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.tabHost {
+  min-height: 120px;
+}
+
+/* alphaTab's playback cursor and highlighted beat */
+.tabHost .at-cursor-bar {
+  background: rgb(255 242 0 / 25%);
+}
+
+.tabHost .at-cursor-beat {
+  background: rgb(64 64 255 / 75%);
+  width: 3px;
+}
+
+.tabHost .at-highlight * {
+  fill: #0078ff;
+  stroke: #0078ff;
+}

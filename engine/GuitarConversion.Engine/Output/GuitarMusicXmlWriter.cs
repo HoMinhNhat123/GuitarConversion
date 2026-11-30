@@ -101,8 +101,9 @@ public static class GuitarMusicXmlWriter
             new XElement("line", 2),
             new XElement("clef-octave-change", -1)));
 
-        var details = new XElement("staff-details", new XElement("staff-lines", 5));
+        // One line per string: importers such as alphaTab map staff-tuning lines onto the tab using this count.
         var strings = arrangement.Options.Tuning.Strings;
+        var details = new XElement("staff-details", new XElement("staff-lines", strings.Count));
         for (var i = 0; i < strings.Count; i++)
         {
             var spelled = PitchSpeller.Spell(strings[i], 0);

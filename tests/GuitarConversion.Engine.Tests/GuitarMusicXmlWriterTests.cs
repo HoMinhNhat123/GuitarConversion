@@ -34,6 +34,7 @@ public class GuitarMusicXmlWriterTests
         var details = document.Descendants("staff-details").Single();
         var tuning = details.Elements("staff-tuning").Select(t => $"{t.Element("tuning-step")!.Value}{t.Element("tuning-octave")!.Value}");
         Assert.Equal(["D2", "A2", "D3", "G3", "B3", "E4"], tuning);
+        Assert.Equal("6", details.Element("staff-lines")!.Value);
         Assert.Equal("3", details.Element("capo")!.Value);
         Assert.Equal("-1", document.Descendants("clef-octave-change").Single().Value);
     }
