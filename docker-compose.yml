@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    image: guitar-conversion:local
+    ports:
+      - "8080:8080"
+    volumes:
+      - gc-data:/data
+    restart: unless-stopped
+
+volumes:
+  gc-data:

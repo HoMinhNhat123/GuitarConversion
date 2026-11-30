@@ -5,6 +5,7 @@ using guitarConversionNamespace.Api;
 using guitarConversionNamespace.Services;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.StaticFiles;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,7 +65,12 @@ app.Use(async (http, next) =>
 
 app.UseRateLimiter();
 app.UseDefaultFiles();
-app.UseStaticFiles();
+
+// alphaTab's soundfont has no registered MIME type; without this mapping it is never served and playback cannot start.
+var contentTypes = new FileExtensionContentTypeProvider();
+contentTypes.Mappings[".sf2"] = "application/octet-stream";
+contentTypes.Mappings[".sf3"] = "application/octet-stream";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
 
 if (app.Environment.IsDevelopment())
 {
