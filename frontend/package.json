@@ -15,7 +15,7 @@
   "dependencies": {
     "@coderline/alphatab": "1.9.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
@@ -25,7 +25,7 @@
     "@testing-library/user-event": "14.6.13",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.0.4",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.0.1",
